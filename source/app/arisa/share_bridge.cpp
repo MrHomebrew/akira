@@ -51,6 +51,19 @@ auto ShareBridge::guestEnvironment(Services& services, const libchiaking::platfo
     const auto nearby = network::RoutingNetworkProvider::Prefix::parse(services.discovery.getLocalSubnetCidr());
     if (nearby && nearby->contains(host))
         return made;
+    if (const auto interfaces = made.lan.interfaces().enumerate())
+    {
+        for (const auto& iface : *interfaces)
+        {
+            if (!iface.loopback && iface.address.is_ipv4() && iface.ipv4_prefix_length && *iface.ipv4_prefix_length > 0)
+            {
+                const auto prefix = network::RoutingNetworkProvider::Prefix::parse(
+                    libchiaking::platform::to_string(iface.address) + "/" + std::to_string(*iface.ipv4_prefix_length));
+                if (prefix && prefix->contains(host))
+                    return made;
+            }
+        }
+    }
     if (services.wireGuard.carries(host))
         made.chosen = services.wireGuard.sharedNetwork();
     else if (network::PublicAddress::reachable(host))

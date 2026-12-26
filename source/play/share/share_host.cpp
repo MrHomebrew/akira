@@ -53,6 +53,18 @@ auto ShareHost::open(Environment environment, kakusan::Kakusan kakusan, std::sha
         return std::unexpected(Failure::NotShareable);
     }
     host->shared = std::move(sharing).value();
+    if (const auto tuned = host->shared->tune(kakusan::Tuning{
+            .queue_age_min = std::chrono::milliseconds(220),
+            .queue_age_max = std::chrono::milliseconds(450),
+            .queue_age_round_trips = 8,
+            .startup_grace = std::chrono::milliseconds(8000),
+            .drop_seconds_to_end = 6,
+            .acknowledgement_timeout = std::chrono::milliseconds(5000),
+            .queue_bytes = std::size_t{8} * 1024 * 1024,
+            .queue_packets = 16384,
+            .keyframe_interval = std::chrono::milliseconds(500) });
+        !tuned)
+        log::warning("[SHARE] could not apply Switch Wi-Fi tuning: {}", tuned.error().name());
     auto opened = DoorKeeper::open(environment, *host, places, port, line);
     if (!opened)
     {

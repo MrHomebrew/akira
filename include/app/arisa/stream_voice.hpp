@@ -15,7 +15,7 @@ namespace akira::app::arisa {
 class StreamVoice final : public play::AudioOutput {
 public:
     static constexpr std::uint32_t bufferFrames = 480;
-    static constexpr std::uint32_t bufferCount = 8;
+    static constexpr std::uint32_t bufferCount = 16;
 
     explicit StreamVoice(::arisa::provider::AudioProvider& audio);
     ~StreamVoice() override;

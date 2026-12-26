@@ -21,7 +21,7 @@ class DoorLine {
 public:
     using Address = libchiaking::platform::IpAddress;
     using Endpoint = libchiaking::platform::SocketEndpoint;
-    static constexpr std::size_t receiveBuffer = 256 * 1024;
+    static constexpr std::size_t receiveBuffer = 1024 * 1024;
 
     using Carrier = std::function<bool(std::span<const std::byte>)>;
 
@@ -43,7 +43,7 @@ public:
             std::vector<std::byte> payload;
         };
 
-        static constexpr std::size_t mostLetters = 1024;
+        static constexpr std::size_t mostLetters = 2048;
 
         mutable std::mutex mutex;
         std::deque<Letter> letters;
